@@ -10,9 +10,9 @@ plugins {
     id 'net.minecraftforge.renamer' version '1.1.8+' // Required on all versions which use SRG maps at runtime.
 }
 
-version = '1.0'
-group = 'com.example'
-base.archivesName = 'examplemod'
+version = '0.5.0'
+group = 'com.changedarmory'
+base.archivesName = 'changedarmory'
 
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -62,16 +62,20 @@ minecraft {
 }
 
 repositories {
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+    }
+
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    // Needed for JEI
-    // maven { url = 'https://maven.blamejared.com/' }
 }
 
 dependencies {
     // Minecraft/Forge itself
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
+    implementation fg.deobf("maven.modrinth:pqfVJxqj:3SDIZyYX")
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
     // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
@@ -151,7 +155,7 @@ renamer.classes(tasks.named('jar', Jar)) {
 publishing {
     repositories {
         // Publishing to a local folder makes it easy to see exactly what you would publish to a real server
-        maven { url = layout.projectDirectory.dir('repo').asFile.toURI() }
+        maven {name = "Modrinth"  url = "https://api.modrinth.com/maven" }
     }
 
     publications.register('mavenJava', MavenPublication) {
